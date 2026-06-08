@@ -20,6 +20,12 @@ else
   AWS_PROFILE=akos-terraform aws s3api put-bucket-encryption \
     --bucket "${BUCKET}" \
     --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+  AWS_PROFILE=akos-terraform aws s3api put-public-access-block \
+    --bucket "${BUCKET}" \
+    --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+  AWS_PROFILE=akos-terraform aws s3api put-bucket-policy \
+    --bucket "${BUCKET}" \
+    --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::${BUCKET}\",\"arn:aws:s3:::${BUCKET}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}"
   echo "  Created."
 fi
 

@@ -8,6 +8,12 @@ module "eks" {
   cluster_endpoint_public_access       = true
   cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
 
+  create_kms_key = true
+  cluster_encryption_config = {
+    resources = ["secrets"]
+  }
+  kms_key_enable_default_policy = true
+
   cluster_enabled_log_types              = ["audit", "authenticator"]
   cloudwatch_log_group_retention_in_days = 7
 

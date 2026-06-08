@@ -47,4 +47,8 @@ variable "account_id" {
 variable "cluster_endpoint_public_access_cidrs" {
   description = "CIDR blocks allowed to reach the public EKS API endpoint. Must be supplied explicitly — no safe default. Set to your VPN/office CIDR(s), e.g. [\"203.0.113.10/32\"]."
   type        = list(string)
+  validation {
+    condition     = alltrue([for c in var.cluster_endpoint_public_access_cidrs : !contains(["0.0.0.0/0", "::/0"], c) && tonumber(split("/", c)[1]) >= 24])
+    error_message = "Wide-open CIDRs (0.0.0.0/0, ::/0, or prefix < /24) are not allowed on the EKS public endpoint."
+  }
 }
